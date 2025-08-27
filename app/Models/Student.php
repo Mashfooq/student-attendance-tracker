@@ -11,4 +11,9 @@ class Student extends Model
         'name',
         'roll_number'
     ];
+
+    public function attendances(): HasMany
+    {
+        return $this->hasMany(Attendance::class);
+    }
 }
