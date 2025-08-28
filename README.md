@@ -1,61 +1,161 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Student Attendance Tracker
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+A Laravel application for managing student attendance with a clean, modern interface.
 
-## About Laravel
+## Features
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- **Student Management**: Add, edit, and delete students
+- **Daily Attendance**: Mark present/absent for all students on any given day
+- **Attendance Reports**: View detailed attendance history for individual students
+- **Validation**: Prevents duplicate attendance entries and ensures data integrity
+- **Responsive Design**: Modern Bootstrap-based UI that works on all devices
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Requirements
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- PHP 8.1 or higher
+- Composer
+- SQLite
 
-## Learning Laravel
+## Installation
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+1. **Clone the repository**
+   ```bash
+   git clone https://github.com/Mashfooq/student-attendance-tracker.git
+   cd student-attendance-tracker
+   ```
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+2. **Install dependencies**
+   ```bash
+   composer install
+   ```
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+3. **Environment setup**
+   ```bash
+   cp .env.example .env
+   php artisan key:generate
+   ```
 
-## Laravel Sponsors
+4. **Database setup**
+   ```bash
+   php artisan migrate
+   ```
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+5. **Start the development server**
+   ```bash
+   php artisan serve
+   ```
 
-### Premium Partners
+6. **Access the application**
+   Open your browser and navigate to `http://localhost:8000`
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+## Routes
 
-## Contributing
+### Student Routes
+- `GET /students` - List all students
+- `GET /students/create` - Show create student form
+- `POST /students` - Store new student
+- `GET /students/{id}/edit` - Show edit student form
+- `PUT /students/{id}` - Update student
+- `DELETE /students/{id}` - Delete student
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+### Attendance Routes
+- `GET /attendance/today` - Show today's attendance form
+- `POST /attendance/today` - Store today's attendance
+- `GET /attendance/{student}` - Show attendance report for specific student
 
-## Code of Conduct
+## Database Schema
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+### Students Table
+- `id` - Primary key
+- `name` - Student name (minimum 3 characters)
+- `roll_number` - Unique roll number
+- `created_at` - Timestamp
+- `updated_at` - Timestamp
 
-## Security Vulnerabilities
+### Attendances Table
+- `id` - Primary key
+- `student_id` - Foreign key to students table
+- `date` - Attendance date
+- `status` - Enum: 'present' or 'absent'
+- `created_at` - Timestamp
+- `updated_at` - Timestamp
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+## Validations
+
+### Student Validations
+- Name must be at least 3 characters long
+- Roll number must be unique across all students
+
+### Attendance Validations
+- Attendance status must be either 'present' or 'absent'
+- Duplicate attendance entries for the same student on the same date are prevented
+- All students must have attendance marked when submitting the form
+
+## Usage
+
+### Adding Students
+1. Navigate to the Students page
+2. Click "Add New Student"
+3. Fill in the name (minimum 3 characters) and roll number
+4. Submit the form
+
+### Marking Daily Attendance
+1. Navigate to "Today's Attendance" from the navigation menu
+2. For each student, select either "Present" or "Absent"
+3. Click "Save Attendance" to submit
+
+### Viewing Attendance Reports
+1. From the Students list, click "View Attendance" for any student
+2. The report shows:
+   - Student information
+   - Attendance summary (total days, present/absent counts, percentage)
+   - Detailed attendance history
+
+## Key Features Implementation
+
+### Eloquent Relationships
+- `Student` has many `Attendance` records
+- `Attendance` belongs to `Student`
+
+### Date Handling
+- Uses Carbon for date operations
+- `Carbon::today()` for current date filtering
+- Proper date formatting in views
+
+### Form Handling
+- Array-based form inputs: `attendance[student_id] = status`
+- Pre-populated forms for existing attendance data
+- Proper validation and error display
+
+### Database Constraints
+- Unique constraint on `student_id` and `date` combination
+- Foreign key constraints with cascade delete
+- Enum constraint on attendance status
+
+## Assumptions
+
+1. **Single Admin User**: The application assumes a single admin user managing all students
+2. **Daily Attendance**: Attendance is marked once per day per student
+3. **No Authentication**: For simplicity, no user authentication is implemented
+4. **SQLite Database**: Uses SQLite by default for easy setup
+
+## Known Limitations
+
+1. **No User Authentication**: Anyone with access to the application can manage students and attendance
+2. **No Date Range Reports**: Currently only shows individual student reports, not date range reports
+3. **No Export Functionality**: Attendance data cannot be exported to CSV/Excel
+4. **No Bulk Operations**: Students must be added individually
+
+## Future Enhancements
+
+- User authentication and authorization
+- Date range attendance reports
+- Export functionality (CSV, Excel)
+- Bulk student import
+- Email notifications for absent students
+- Dashboard with attendance analytics
+- API endpoints for mobile applications
 
 ## License
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+This project is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
